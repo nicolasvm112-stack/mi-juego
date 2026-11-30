@@ -11,6 +11,126 @@
 
 <style>
 
+/* ===== ILUMINACIÓN PREMIUM NEXPLAY ===== */
+
+/* LUZ GENERAL EN LOS LATERALES */
+
+body {
+    background:
+        radial-gradient(
+            ellipse at 0% 50%,
+            #123c7033,
+            transparent 35%
+        ),
+        radial-gradient(
+            ellipse at 100% 50%,
+            #123c7033,
+            transparent 35%
+        ),
+        #071426;
+}
+
+/* LUZ EN LOS BORDES DEL HERO */
+
+.hero {
+    border: 1px solid #2583ff66;
+
+    box-shadow:
+        0 0 12px #2583ff22,
+        0 0 30px #2583ff11,
+        inset 0 0 25px #2583ff0d;
+}
+
+/* LUZ EN LAS CATEGORÍAS */
+
+.category {
+    border: 1px solid #2583ff33;
+
+    box-shadow:
+        0 0 10px #2583ff0d,
+        inset 0 0 15px #2583ff08;
+
+    transition: all 0.35s ease;
+}
+
+.category:hover {
+    border-color: #54b4ff;
+
+    box-shadow:
+        0 0 12px #2583ff88,
+        0 0 28px #2583ff44,
+        inset 0 0 20px #2583ff22;
+}
+
+/* LUZ EN LAS TARJETAS DE JUEGOS */
+
+.game {
+    border: 1px solid #2583ff33;
+
+    box-shadow:
+        0 0 10px #2583ff0d,
+        inset 0 0 15px #2583ff08;
+
+    transition: all 0.35s ease;
+}
+
+.game:hover {
+    border-color: #54b4ff;
+
+    box-shadow:
+        0 0 15px #2583ff77,
+        0 0 35px #2583ff33,
+        inset 0 0 20px #2583ff15;
+}
+
+/* LUZ EN EL MENÚ LATERAL */
+
+.menu a.active {
+    border: 1px solid #2583ff55;
+
+    box-shadow:
+        0 0 12px #2583ff33,
+        inset 3px 0 12px #2583ff22;
+}
+
+.menu a:hover {
+    box-shadow: inset 3px 0 12px #2583ff33;
+}
+
+/* LUZ EN EL BUSCADOR */
+
+.search {
+    transition: 0.3s;
+}
+
+.search:focus {
+    border-color: #54b4ff;
+
+    box-shadow:
+        0 0 10px #2583ff66,
+        0 0 22px #2583ff22;
+}
+
+/* LUZ EN LOS BOTONES */
+
+.hero button {
+    box-shadow: 0 0 15px #2583ff55;
+    transition: 0.3s;
+}
+
+.hero button:hover {
+    box-shadow:
+        0 0 18px #2583ffbb,
+        0 0 35px #2583ff66;
+}
+
+/* LÍNEA LUMINOSA EN EL FOOTER */
+
+footer {
+    border-top: 1px solid #2583ff55;
+    box-shadow: 0 -8px 25px #2583ff0a;
+}
+
 :root {
     --bg: #071426;
     --sidebar: #09182b;
