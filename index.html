@@ -1,23 +1,180 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-<title>Mi Juego</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniCraft - Minecraft en el navegador</title>
 <style>
-  body { text-align: center; font-family: sans-serif; background: #222; color: white; }
-  #boton { font-size: 60px; padding: 20px; cursor: pointer; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif}
+  #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;color:white;text-shadow:2px 2px 0 #000;z-index:10;pointer-events:none}
+  #menu{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;z-index:20;text-align:center;padding:20px}
+  #menu h1{font-size:50px;margin-bottom:10px;text-shadow:3px 3px 0 #333}
+  #menu p{font-size:18px;margin:5px;opacity:.9}
+  #menu button{margin-top:20px;padding:15px 35px;font-size:22px;font-weight:bold;background:#5cb531;border:3px solid #2d6a12;color:white;cursor:pointer;border-radius:8px}
+  #menu button:hover{background:#6ccb3f}
+  #hud{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10}
+  .slot{width:55px;height:55px;background:rgba(0,0,0,0.5);border:3px solid #555;display:flex;align-items:center;justify-content:center;font-size:28px;color:white;border-radius:6px}
+  .slot.active{border-color:#fff;transform:scale(1.1);background:rgba(255,255,255,0.25)}
+  #info{position:fixed;top:10px;left:10px;color:white;text-shadow:1px 1px 0 #000;font-weight:bold;z-index:10}
+  #controls{position:fixed;top:10px;right:10px;color:white;text-shadow:1px 1px 0 #000;font-size:13px;text-align:right;z-index:10;background:rgba(0,0,0,0.4);padding:8px;border-radius:8px}
 </style>
 </head>
 <body>
-<h1>¡Haz clic en el botón!</h1>
-<h2>Puntos: <span id="puntos">0</span></h2>
-<button id="boton" onclick="sumar()">🎮</button>
+<div id="crosshair">+</div>
+<div id="info">⛏️ MiniCraft<br>Bloques: <span id="count">0</span></div>
+<div id="controls">WASD: Mover<br>Espacio: Saltar<br>Clic: Romper<br>Clic derecho: Poner<br>1-5: Cambiar bloque<br>Shift: Correr</div>
+<div id="menu">
+  <h1>⛏️ MINICRAFT</h1>
+  <p>Tu Minecraft en el navegador</p>
+  <p>🌍 Mundo infinito de bloques • Rompe y construye</p>
+  <button onclick="startGame()">▶ JUGAR</button>
+  <p style="font-size:14px;margin-top:15px;">Haz clic para capturar el ratón. ESC para salir.</p>
+</div>
+<div id="hud">
+  <div class="slot active" id="slot0">🌿</div>
+  <div class="slot" id="slot1">🪨</div>
+  <div class="slot" id="slot2">🪵</div>
+  <div class="slot" id="slot3">🧱</div>
+  <div class="slot" id="slot4">💎</div>
+</div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-  let puntos = 0;
-  function sumar() {
-    puntos++;
-    document.getElementById("puntos").innerText = puntos;
+let scene, camera, renderer, blocks = new Map();
+let player = {x:8, y:15, z:8, vy:0, onGround:false};
+let keys = {}, selected = 0;
+let blockTypes = [0x5cb531, 0x808080, 0x8B4513, 0xB22222, 0x00FFFF];
+let yaw = 0, pitch = 0;
+let started = false;
+
+function key(x,y,z){ return x+','+y+','+z; }
+function addBlock(x,y,z,color){
+  let geo = new THREE.BoxGeometry(1,1,1);
+  let mat = new THREE.MeshLambertMaterial({color:color});
+  let mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x+0.5,y+0.5,z+0.5);
+  scene.add(mesh);
+  blocks.set(key(x,y,z), mesh);
+  document.getElementById('count').textContent = blocks.size;
+}
+function removeBlock(x,y,z){
+  let k = key(x,y,z);
+  if(blocks.has(k)){ scene.remove(blocks.get(k)); blocks.delete(k); document.getElementById('count').textContent = blocks.size; }
+}
+function isSolid(x,y,z){ return blocks.has(key(Math.floor(x),Math.floor(y),Math.floor(z))); }
+
+function buildWorld(){
+  for(let x=0;x<20;x++){
+    for(let z=0;z<20;z++){
+      let h = Math.floor(3 + Math.sin(x*0.5)*1.5 + Math.cos(z*0.4)*1.5 + Math.random()*1);
+      for(let y=0;y<=h;y++){
+        let c = 0x8B4513;
+        if(y===h) c = 0x5cb531;
+        else if(y<h-2) c = 0x808080;
+        if(Math.random()<0.02 && y===h) c = 0x00FFFF;
+        addBlock(x,y,z,c);
+      }
+      if(Math.random()<0.08){
+        let tx=x, tz=z, ty=h+1;
+        for(let i=0;i<4;i++){ addBlock(tx,ty+i,tz,0x8B4513); }
+        addBlock(tx+1,ty+4,tz,0x228B22); addBlock(tx-1,ty+4,tz,0x228B22);
+        addBlock(tx,ty+4,tz+1,0x228B22); addBlock(tx,ty+4,tz-1,0x228B22);
+        addBlock(tx,ty+5,tz,0x228B22);
+      }
+    }
   }
+}
+
+function startGame(){
+  document.getElementById('menu').style.display='none';
+  document.body.requestPointerLock();
+  started=true;
+  init();
+}
+function init(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87ceeb);
+  scene.fog = new THREE.Fog(0x87ceeb, 20, 60);
+  camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 100);
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(innerWidth, innerHeight);
+  document.body.appendChild(renderer.domElement);
+  let light = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(light);
+  let sun = new THREE.DirectionalLight(0xffffff, 0.7);
+  sun.position.set(10,20,10); scene.add(sun);
+  buildWorld();
+  document.addEventListener('mousemove', e=>{
+    if(document.pointerLockElement){
+      yaw -= e.movementX*0.0025;
+      pitch -= e.movementY*0.0025;
+      pitch = Math.max(-1.5, Math.min(1.5, pitch));
+    }
+  });
+  document.addEventListener('mousedown', e=>{
+    if(!document.pointerLockElement) return;
+    let ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(0,0), camera);
+    let intersects = ray.intersectObjects([...blocks.values()]);
+    if(intersects.length>0){
+      let p = intersects[0].object.position;
+      let bx=Math.floor(p.x), by=Math.floor(p.y), bz=Math.floor(p.z);
+      if(e.button===0) removeBlock(bx,by,bz);
+      if(e.button===2){
+        let n = intersects[0].face.normal;
+        addBlock(bx+Math.round(n.x), by+Math.round(n.y), bz+Math.round(n.z), blockTypes[selected]);
+      }
+    }
+  });
+  document.addEventListener('contextmenu', e=>e.preventDefault());
+  document.addEventListener('keydown', e=>{
+    keys[e.code]=true;
+    if(e.code==='Digit1') select(0);
+    if(e.code==='Digit2') select(1);
+    if(e.code==='Digit3') select(2);
+    if(e.code==='Digit4') select(3);
+    if(e.code==='Digit5') select(4);
+    if(e.code==='Space' && player.onGround){ player.vy=8; player.onGround=false; }
+  });
+  document.addEventListener('keyup', e=>keys[e.code]=false);
+  animate();
+}
+function select(i){
+  selected=i;
+  document.querySelectorAll('.slot').forEach((s,idx)=>s.classList.toggle('active', idx===i));
+}
+function animate(){
+  requestAnimationFrame(animate);
+  let speed = keys['ShiftLeft'] ? 0.15 : 0.08;
+  let sin=Math.sin(yaw), cos=Math.cos(yaw);
+  let dx=0, dz=0;
+  if(keys['KeyW']){ dx+=-sin*speed; dz+=-cos*speed; }
+  if(keys['KeyS']){ dx+=sin*speed; dz+=cos*speed; }
+  if(keys['KeyA']){ dx+=-cos*speed; dz+=sin*speed; }
+  if(keys['KeyD']){ dx+=cos*speed; dz+=-sin*speed; }
+  let nx = player.x+dx;
+  if(!isSolid(nx, player.y, player.z) && !isSolid(nx, player.y+1, player.z)) player.x=nx;
+  let nz = player.z+dz;
+  if(!isSolid(player.x, player.y, nz) && !isSolid(player.x, player.y+1, nz)) player.z=nz;
+  player.vy -= 0.25;
+  let ny = player.y + player.vy*0.08;
+  if(isSolid(player.x, ny, player.z) && player.vy<0){
+    player.y = Math.floor(ny)+1; player.vy=0; player.onGround=true;
+  } else if(isSolid(player.x, ny+1.8, player.z) && player.vy>0){
+    player.vy=0;
+  } else {
+    player.y=ny; player.onGround=false;
+  }
+  if(player.y<-10){ player.y=15; player.vy=0; }
+  camera.position.set(player.x+0.5, player.y+1.6, player.z+0.5);
+  camera.rotation.order='YXZ';
+  camera.rotation.y=yaw; camera.rotation.x=pitch;
+  renderer.render(scene, camera);
+}
+window.addEventListener('resize', ()=>{
+  if(renderer){ renderer.setSize(innerWidth, innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+});
 </script>
 </body>
 </html>
