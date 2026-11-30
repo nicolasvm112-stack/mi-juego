@@ -1,180 +1,597 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MiniCraft - Minecraft en el navegador</title>
+
+<title>NEXPLAY - Gaming Universe</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif}
-  #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;color:white;text-shadow:2px 2px 0 #000;z-index:10;pointer-events:none}
-  #menu{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;z-index:20;text-align:center;padding:20px}
-  #menu h1{font-size:50px;margin-bottom:10px;text-shadow:3px 3px 0 #333}
-  #menu p{font-size:18px;margin:5px;opacity:.9}
-  #menu button{margin-top:20px;padding:15px 35px;font-size:22px;font-weight:bold;background:#5cb531;border:3px solid #2d6a12;color:white;cursor:pointer;border-radius:8px}
-  #menu button:hover{background:#6ccb3f}
-  #hud{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10}
-  .slot{width:55px;height:55px;background:rgba(0,0,0,0.5);border:3px solid #555;display:flex;align-items:center;justify-content:center;font-size:28px;color:white;border-radius:6px}
-  .slot.active{border-color:#fff;transform:scale(1.1);background:rgba(255,255,255,0.25)}
-  #info{position:fixed;top:10px;left:10px;color:white;text-shadow:1px 1px 0 #000;font-weight:bold;z-index:10}
-  #controls{position:fixed;top:10px;right:10px;color:white;text-shadow:1px 1px 0 #000;font-size:13px;text-align:right;z-index:10;background:rgba(0,0,0,0.4);padding:8px;border-radius:8px}
+
+:root {
+    --bg: #071426;
+    --sidebar: #09182b;
+    --panel: #10243e;
+    --blue: #2583ff;
+    --light: #65b5ff;
+    --white: #f5f8ff;
+    --muted: #8296b2;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    width: 240px;
+    height: 100vh;
+    background: var(--sidebar);
+    padding: 35px 22px;
+    border-right: 1px solid #1b3555;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 60px;
+}
+
+.logo span {
+    color: var(--blue);
+}
+
+.menu-title {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.menu a {
+    display: block;
+    padding: 15px;
+    margin-bottom: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.menu a:hover,
+.menu a.active {
+    background: #142e4e;
+    color: var(--light);
+}
+
+.online {
+    position: absolute;
+    bottom: 35px;
+    color: #36d99b;
+    font-size: 12px;
+}
+
+/* MAIN */
+
+main {
+    margin-left: 240px;
+    padding: 35px 45px;
+}
+
+/* HEADER */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+header h2 {
+    font-size: 22px;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.search {
+    background: var(--panel);
+    border: 1px solid #294363;
+    padding: 13px 18px;
+    border-radius: 9px;
+    color: white;
+    outline: none;
+    width: 240px;
+}
+
+.search:focus {
+    border-color: var(--blue);
+}
+
+/* HERO */
+
+.hero {
+    min-height: 360px;
+    background:
+        radial-gradient(circle at 80% 50%, #1c5590, transparent 35%),
+        linear-gradient(110deg, #10243e, #0b1c32);
+    border: 1px solid #24446a;
+    border-radius: 18px;
+    padding: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.hero-label {
+    color: var(--light);
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 800;
+}
+
+.hero h1 {
+    font-size: 48px;
+    line-height: 1.1;
+    margin: 22px 0;
+}
+
+.hero h1 span {
+    color: var(--blue);
+}
+
+.hero p {
+    color: #a0b2ca;
+    max-width: 380px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.hero button {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 8px;
+    font-weight: 800;
+    margin-top: 25px;
+    cursor: pointer;
+}
+
+.hero button:hover {
+    background: var(--light);
+}
+
+.hero-circle {
+    width: 230px;
+    height: 230px;
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: 0 0 60px #2583ff55;
+    margin-right: 40px;
+}
+
+/* SECTIONS */
+
+section.games {
+    margin-top: 55px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 25px;
+}
+
+.section-header small {
+    color: var(--light);
+    letter-spacing: 2px;
+    font-size: 10px;
+}
+
+.section-header h2 {
+    margin-top: 8px;
+    font-size: 24px;
+}
+
+/* CATEGORIES */
+
+.categories {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.category {
+    background: var(--panel);
+    border: 1px solid #1b3555;
+    padding: 22px;
+    border-radius: 12px;
+    transition: .3s;
+    cursor: pointer;
+}
+
+.category:hover {
+    border-color: var(--blue);
+    transform: translateY(-5px);
+}
+
+.category span {
+    font-size: 25px;
+}
+
+.category h3 {
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* GAME GRID */
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.game {
+    background: var(--panel);
+    border: 1px solid #1b3555;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.game:hover {
+    transform: translateY(-7px);
+    border-color: var(--blue);
+    box-shadow: 0 12px 30px #0005;
+}
+
+.cover {
+    height: 165px;
+    display: grid;
+    place-items: center;
+    position: relative;
+}
+
+.cover span {
+    font-size: 65px;
+    font-weight: 900;
+    color: #ffffffcc;
+}
+
+.cover small {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #071426cc;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 9px;
+}
+
+.blue { background: linear-gradient(135deg,#103b72,#2583ff); }
+.purple { background: linear-gradient(135deg,#281d69,#7858d9); }
+.green { background: linear-gradient(135deg,#115e50,#38c59b); }
+.pink { background: linear-gradient(135deg,#51225f,#d94d91); }
+
+.game-info {
+    padding: 15px;
+}
+
+.game-info h3 {
+    font-size: 14px;
+}
+
+.game-info p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+/* FOOTER */
+
+footer {
+    margin-top: 70px;
+    padding: 30px 0;
+    border-top: 1px solid #1b3555;
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1000px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    main {
+        margin-left: 190px;
+        padding: 25px;
+    }
+
+    .game-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar .logo {
+        margin-bottom: 25px;
+    }
+
+    .online {
+        display: none;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .search {
+        width: 100%;
+    }
+
+    .hero {
+        padding: 30px 20px;
+    }
+
+    .hero h1 {
+        font-size: 35px;
+    }
+
+    .hero-circle {
+        display: none;
+    }
+
+    .categories {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .game-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    footer {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
 </style>
 </head>
+
 <body>
-<div id="crosshair">+</div>
-<div id="info">⛏️ MiniCraft<br>Bloques: <span id="count">0</span></div>
-<div id="controls">WASD: Mover<br>Espacio: Saltar<br>Clic: Romper<br>Clic derecho: Poner<br>1-5: Cambiar bloque<br>Shift: Correr</div>
-<div id="menu">
-  <h1>⛏️ MINICRAFT</h1>
-  <p>Tu Minecraft en el navegador</p>
-  <p>🌍 Mundo infinito de bloques • Rompe y construye</p>
-  <button onclick="startGame()">▶ JUGAR</button>
-  <p style="font-size:14px;margin-top:15px;">Haz clic para capturar el ratón. ESC para salir.</p>
-</div>
-<div id="hud">
-  <div class="slot active" id="slot0">🌿</div>
-  <div class="slot" id="slot1">🪨</div>
-  <div class="slot" id="slot2">🪵</div>
-  <div class="slot" id="slot3">🧱</div>
-  <div class="slot" id="slot4">💎</div>
-</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<aside class="sidebar">
+
+    <div class="logo">NEX<span>PLAY</span></div>
+
+    <p class="menu-title">MENÚ PRINCIPAL</p>
+
+    <nav class="menu">
+        <a href="#" class="active">⌂ Inicio</a>
+        <a href="#categorias">✦ Categorías</a>
+        <a href="#populares">🎮 Juegos populares</a>
+        <a href="#nuevos">✨ Descubrir</a>
+        <a href="#favoritos">♡ Favoritos</a>
+    </nav>
+
+    <div class="online">● Plataforma online</div>
+
+</aside>
+
+<main>
+
+    <header>
+        <div>
+            <h2>Bienvenido a NEXPLAY</h2>
+            <p>Tu universo de juegos comienza aquí.</p>
+        </div>
+
+        <input
+            class="search"
+            id="search"
+            type="text"
+            placeholder="Buscar juegos..."
+        >
+    </header>
+
+    <section class="hero">
+
+        <div>
+            <span class="hero-label">✦ PREMIUM GAMING EXPERIENCE</span>
+
+            <h1>
+                DESCUBRE TU<br>
+                PRÓXIMA <span>AVENTURA.</span>
+            </h1>
+
+            <p>
+                Explora nuevos mundos, descubre juegos
+                increíbles y disfruta de una experiencia
+                gaming diferente.
+            </p>
+
+            <button onclick="document.getElementById('populares').scrollIntoView({behavior:'smooth'})">
+                EXPLORAR JUEGOS →
+            </button>
+        </div>
+
+        <div class="hero-circle">
+            NEXPLAY<br>UNIVERSE
+        </div>
+
+    </section>
+
+    <section class="games" id="categorias">
+
+        <div class="section-header">
+            <div>
+                <small>ENCUENTRA TU ESTILO</small>
+                <h2>Categorías</h2>
+            </div>
+        </div>
+
+        <div class="categories">
+
+            <div class="category"><span>⚔️</span><h3>Acción</h3></div>
+            <div class="category"><span>🏎️</span><h3>Carreras</h3></div>
+            <div class="category"><span>🌌</span><h3>Aventura</h3></div>
+            <div class="category"><span>⚽</span><h3>Deportes</h3></div>
+
+        </div>
+
+    </section>
+
+    <section class="games" id="populares">
+
+        <div class="section-header">
+            <div>
+                <small>LOS MÁS JUGADOS</small>
+                <h2>Juegos populares</h2>
+            </div>
+        </div>
+
+        <div class="game-grid" id="gameGrid">
+
+            <article class="game">
+                <div class="cover blue">
+                    <small>POPULAR</small>
+                    <span>N</span>
+                </div>
+                <div class="game-info">
+                    <h3>Neon Racing</h3>
+                    <p>Carreras · Arcade</p>
+                </div>
+            </article>
+
+            <article class="game">
+                <div class="cover purple">
+                    <small>DESTACADO</small>
+                    <span>S</span>
+                </div>
+                <div class="game-info">
+                    <h3>Space Warriors</h3>
+                    <p>Acción · Espacio</p>
+                </div>
+            </article>
+
+            <article class="game">
+                <div class="cover green">
+                    <small>TOP</small>
+                    <span>F</span>
+                </div>
+                <div class="game-info">
+                    <h3>Football Stars</h3>
+                    <p>Deportes · Fútbol</p>
+                </div>
+            </article>
+
+            <article class="game">
+                <div class="cover pink">
+                    <small>NUEVO</small>
+                    <span>C</span>
+                </div>
+                <div class="game-info">
+                    <h3>Cyber World</h3>
+                    <p>Aventura · Futurista</p>
+                </div>
+            </article>
+
+        </div>
+
+    </section>
+
+    <section class="games" id="nuevos">
+
+        <div class="section-header">
+            <div>
+                <small>SIEMPRE HAY ALGO NUEVO</small>
+                <h2>Descubre NEXPLAY</h2>
+            </div>
+        </div>
+
+        <p style="color:#8296b2;font-size:13px;">
+            Estamos preparando nuevas aventuras para ti.
+            ¡Muy pronto habrá mucho más!
+        </p>
+
+    </section>
+
+    <footer id="favoritos">
+        <div class="logo">NEX<span>PLAY</span></div>
+        <p>Tu universo de juegos online.</p>
+        <p>© 2026 NEXPLAY</p>
+    </footer>
+
+</main>
+
 <script>
-let scene, camera, renderer, blocks = new Map();
-let player = {x:8, y:15, z:8, vy:0, onGround:false};
-let keys = {}, selected = 0;
-let blockTypes = [0x5cb531, 0x808080, 0x8B4513, 0xB22222, 0x00FFFF];
-let yaw = 0, pitch = 0;
-let started = false;
 
-function key(x,y,z){ return x+','+y+','+z; }
-function addBlock(x,y,z,color){
-  let geo = new THREE.BoxGeometry(1,1,1);
-  let mat = new THREE.MeshLambertMaterial({color:color});
-  let mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x+0.5,y+0.5,z+0.5);
-  scene.add(mesh);
-  blocks.set(key(x,y,z), mesh);
-  document.getElementById('count').textContent = blocks.size;
-}
-function removeBlock(x,y,z){
-  let k = key(x,y,z);
-  if(blocks.has(k)){ scene.remove(blocks.get(k)); blocks.delete(k); document.getElementById('count').textContent = blocks.size; }
-}
-function isSolid(x,y,z){ return blocks.has(key(Math.floor(x),Math.floor(y),Math.floor(z))); }
+const search = document.getElementById("search");
 
-function buildWorld(){
-  for(let x=0;x<20;x++){
-    for(let z=0;z<20;z++){
-      let h = Math.floor(3 + Math.sin(x*0.5)*1.5 + Math.cos(z*0.4)*1.5 + Math.random()*1);
-      for(let y=0;y<=h;y++){
-        let c = 0x8B4513;
-        if(y===h) c = 0x5cb531;
-        else if(y<h-2) c = 0x808080;
-        if(Math.random()<0.02 && y===h) c = 0x00FFFF;
-        addBlock(x,y,z,c);
-      }
-      if(Math.random()<0.08){
-        let tx=x, tz=z, ty=h+1;
-        for(let i=0;i<4;i++){ addBlock(tx,ty+i,tz,0x8B4513); }
-        addBlock(tx+1,ty+4,tz,0x228B22); addBlock(tx-1,ty+4,tz,0x228B22);
-        addBlock(tx,ty+4,tz+1,0x228B22); addBlock(tx,ty+4,tz-1,0x228B22);
-        addBlock(tx,ty+5,tz,0x228B22);
-      }
-    }
-  }
-}
+search.addEventListener("input", function() {
 
-function startGame(){
-  document.getElementById('menu').style.display='none';
-  document.body.requestPointerLock();
-  started=true;
-  init();
-}
-function init(){
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87ceeb);
-  scene.fog = new THREE.Fog(0x87ceeb, 20, 60);
-  camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 100);
-  renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setSize(innerWidth, innerHeight);
-  document.body.appendChild(renderer.domElement);
-  let light = new THREE.AmbientLight(0xffffff, 0.7);
-  scene.add(light);
-  let sun = new THREE.DirectionalLight(0xffffff, 0.7);
-  sun.position.set(10,20,10); scene.add(sun);
-  buildWorld();
-  document.addEventListener('mousemove', e=>{
-    if(document.pointerLockElement){
-      yaw -= e.movementX*0.0025;
-      pitch -= e.movementY*0.0025;
-      pitch = Math.max(-1.5, Math.min(1.5, pitch));
-    }
-  });
-  document.addEventListener('mousedown', e=>{
-    if(!document.pointerLockElement) return;
-    let ray = new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2(0,0), camera);
-    let intersects = ray.intersectObjects([...blocks.values()]);
-    if(intersects.length>0){
-      let p = intersects[0].object.position;
-      let bx=Math.floor(p.x), by=Math.floor(p.y), bz=Math.floor(p.z);
-      if(e.button===0) removeBlock(bx,by,bz);
-      if(e.button===2){
-        let n = intersects[0].face.normal;
-        addBlock(bx+Math.round(n.x), by+Math.round(n.y), bz+Math.round(n.z), blockTypes[selected]);
-      }
-    }
-  });
-  document.addEventListener('contextmenu', e=>e.preventDefault());
-  document.addEventListener('keydown', e=>{
-    keys[e.code]=true;
-    if(e.code==='Digit1') select(0);
-    if(e.code==='Digit2') select(1);
-    if(e.code==='Digit3') select(2);
-    if(e.code==='Digit4') select(3);
-    if(e.code==='Digit5') select(4);
-    if(e.code==='Space' && player.onGround){ player.vy=8; player.onGround=false; }
-  });
-  document.addEventListener('keyup', e=>keys[e.code]=false);
-  animate();
-}
-function select(i){
-  selected=i;
-  document.querySelectorAll('.slot').forEach((s,idx)=>s.classList.toggle('active', idx===i));
-}
-function animate(){
-  requestAnimationFrame(animate);
-  let speed = keys['ShiftLeft'] ? 0.15 : 0.08;
-  let sin=Math.sin(yaw), cos=Math.cos(yaw);
-  let dx=0, dz=0;
-  if(keys['KeyW']){ dx+=-sin*speed; dz+=-cos*speed; }
-  if(keys['KeyS']){ dx+=sin*speed; dz+=cos*speed; }
-  if(keys['KeyA']){ dx+=-cos*speed; dz+=sin*speed; }
-  if(keys['KeyD']){ dx+=cos*speed; dz+=-sin*speed; }
-  let nx = player.x+dx;
-  if(!isSolid(nx, player.y, player.z) && !isSolid(nx, player.y+1, player.z)) player.x=nx;
-  let nz = player.z+dz;
-  if(!isSolid(player.x, player.y, nz) && !isSolid(player.x, player.y+1, nz)) player.z=nz;
-  player.vy -= 0.25;
-  let ny = player.y + player.vy*0.08;
-  if(isSolid(player.x, ny, player.z) && player.vy<0){
-    player.y = Math.floor(ny)+1; player.vy=0; player.onGround=true;
-  } else if(isSolid(player.x, ny+1.8, player.z) && player.vy>0){
-    player.vy=0;
-  } else {
-    player.y=ny; player.onGround=false;
-  }
-  if(player.y<-10){ player.y=15; player.vy=0; }
-  camera.position.set(player.x+0.5, player.y+1.6, player.z+0.5);
-  camera.rotation.order='YXZ';
-  camera.rotation.y=yaw; camera.rotation.x=pitch;
-  renderer.render(scene, camera);
-}
-window.addEventListener('resize', ()=>{
-  if(renderer){ renderer.setSize(innerWidth, innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+    const text = search.value.toLowerCase();
+
+    document.querySelectorAll(".game").forEach(game => {
+
+        const name = game.innerText.toLowerCase();
+
+        game.style.display = name.includes(text) ? "" : "none";
+
+    });
+
 });
+
 </script>
+
 </body>
 </html>
