@@ -414,7 +414,35 @@
       font-size: 13px;
       line-height: 1.7;
     }
+<section class="games snake-section" id="snake">
+  <div class="section-header">
+    <small>JUEGO CLÁSICO</small>
+    <h2>Snake</h2>
+  </div>
 
+  <div class="snake-game">
+    <div class="snake-top">
+      <p>Puntos: <strong id="snakeScore">0</strong></p>
+
+      <button class="snake-button" id="snakeStart" type="button">
+        EMPEZAR PARTIDA
+      </button>
+    </div>
+
+    <div class="snake-board">
+      <canvas
+        id="snakeCanvas"
+        width="480"
+        height="480"
+        aria-label="Juego Snake"
+      ></canvas>
+    </div>
+
+    <p class="snake-help">
+      Usa las flechas del teclado para mover la serpiente.
+    </p>
+  </div>
+</section>
     footer {
       display: flex;
       align-items: center;
