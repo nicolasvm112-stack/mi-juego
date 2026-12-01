@@ -312,6 +312,7 @@
     let lastFrame = performance.now();
     let lastTouch = null;
     let mobileLook = false;
+    let optionsReturn = "mainMenu";
 
     const terrainHeight = (x,z) => Math.floor(2 + Math.sin(x*.31)*1.1 + Math.cos(z*.27)*1.1 + Math.sin((x+z)*.19)*.6);
     const blockKey = (x,y,z) => x + "," + y + "," + z;
@@ -579,15 +580,15 @@
 
     document.getElementById("singlePlayer").addEventListener("click",startGame);
     document.getElementById("multiplayer").addEventListener("click",()=>showScreen("multiplayerMenu"));
-    document.getElementById("openOptions").addEventListener("click",()=>showScreen("optionsMenu"));
+    document.getElementById("openOptions").addEventListener("click",()=>{optionsReturn="mainMenu";showScreen("optionsMenu");});
     document.getElementById("quitGame").addEventListener("click",()=>window.location.href="index.html");
     document.querySelectorAll("[data-main-menu]").forEach(b=>b.addEventListener("click",()=>showScreen("mainMenu")));
-    document.querySelectorAll("[data-back-menu]").forEach(b=>b.addEventListener("click",()=>showScreen("mainMenu")));
+    document.querySelectorAll("[data-back-menu]").forEach(b=>b.addEventListener("click",()=>showScreen(optionsReturn)));
     document.querySelectorAll("[data-back-options]").forEach(b=>b.addEventListener("click",()=>showScreen("optionsMenu")));
     document.getElementById("graphicsButton").addEventListener("click",()=>showScreen("graphicsMenu"));
     document.getElementById("shadersButton").addEventListener("click",()=>showScreen("shadersMenu"));
     document.getElementById("controlsButton").addEventListener("click",()=>showScreen("controlsMenu"));
-    document.getElementById("pauseOptions").addEventListener("click",()=>showScreen("optionsMenu"));
+    document.getElementById("pauseOptions").addEventListener("click",()=>{optionsReturn="pauseMenu";showScreen("optionsMenu");});
     document.getElementById("resumeButton").addEventListener("click",resumeGame);
     document.getElementById("saveExit").addEventListener("click",saveAndExit);
     document.querySelectorAll(".shader-option").forEach(button=>button.addEventListener("click",()=>applyShader(button.dataset.shader)));
