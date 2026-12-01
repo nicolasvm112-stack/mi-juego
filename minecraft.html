@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <title>Minecraft | NEXPLAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pixel-font: "Press Start 2P", "Courier New", monospace;
+      --text-font: "VT323", "Courier New", monospace;
+      --button-top: #777777;
+      --button-mid: #555555;
+      --button-bottom: #3b3b3b;
+      --button-border: #171717;
+      --button-light: #aaaaaa;
+      --panel: #c6c6c6;
+      --panel-dark: #555555;
+      --panel-light: #f0f0f0;
+    }
+    * { box-sizing: border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#101820; color:#fff; }
+    body { font-family:var(--text-font); font-size:22px; image-rendering:pixelated; user-select:none; }
+    button, input, select { font:inherit; }
+    button { cursor:pointer; }
+    #sceneCanvas { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0; background:linear-gradient(#79bce8 0%,#c6e6f4 58%,#8cba63 100%); }
+    .shade { position:fixed; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,rgba(0,0,0,.2),transparent 22%,transparent 65%,rgba(0,0,0,.42)); }
+    .screen { position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.38); }
+    .screen.visible { display:flex; }
+    .menu-panel { width:min(440px,100%); text-align:center; }
+    .logo { margin:0 auto 10px; color:#fff; font-family:var(--pixel-font); font-size:clamp(25px,6vw,48px); line-height:1.55; letter-spacing:-3px; -webkit-text-stroke:1px #222; text-shadow:3px 4px 0 #333,6px 7px 0 #111,0 0 18px #0009; transform:scaleY(1.08); }
+    .logo small { display:block; color:#ffdf36; font-family:var(--pixel-font); font-size:clamp(7px,1.5vw,10px); letter-spacing:0; text-shadow:2px 2px #5d3511; transform:rotate(-7deg); }
+    .edition { margin:8px 0 28px; color:#f1f1f1; font-family:var(--pixel-font); font-size:8px; text-shadow:2px 2px #222; }
+    .java-button {
+      position:relative; display:block; width:100%; min-height:42px; margin:9px auto; padding:10px 12px;
+      color:#fff; font-family:var(--pixel-font); font-size:10px; line-height:1.6; letter-spacing:-.3px;
+      background:linear-gradient(180deg,var(--button-top),var(--button-mid) 55%,var(--button-bottom));
+      border:2px solid var(--button-border); border-top-color:var(--button-light); border-left-color:#999;
+      box-shadow:inset 1px 1px #ffffff42,inset -2px -3px #0005,0 2px 0 #111;
+      text-shadow:2px 2px #333; transition:filter .12s,transform .12s;
+    }
+    .java-button:hover,.java-button:focus-visible { filter:brightness(1.28); outline:1px solid #fff; outline-offset:2px; }
+    .java-button:active { transform:translateY(2px); box-shadow:inset 2px 3px #0005; }
+    .java-button.secondary { display:inline-block; width:48%; margin:12px 1% 0; font-size:8px; }
+    .menu-footer { margin-top:28px; color:#eee; font-size:17px; text-shadow:2px 2px #222; }
+    .menu-note { margin:14px auto 0; max-width:440px; color:#f4f4f4; font-size:17px; line-height:1.25; text-shadow:2px 2px #222; }
+    .backdrop-title { margin:0 0 22px; font-family:var(--pixel-font); font-size:15px; line-height:1.8; text-shadow:2px 2px #333; }
+    .option-box { width:min(650px,100%); max-height:90vh; overflow:auto; padding:22px; color:#202020; background:var(--panel); border:3px solid #222; box-shadow:inset 3px 3px #eee,inset -3px -3px #777,0 8px 0 #0009; }
+    .option-box .backdrop-title { color:#202020; text-shadow:1px 1px #fff; text-align:center; }
+    .option-box .java-button { width:100%; }
+    .option-row { display:grid; grid-template-columns:1fr minmax(150px,1.2fr); gap:16px; align-items:center; margin:15px 0; font-size:20px; }
+    .option-row label { line-height:1.1; }
+    .option-row input[type=range] { width:100%; accent-color:#498b37; }
+    .option-row select { width:100%; padding:6px; color:#222; background:#eee; border:2px solid #555; }
+    .toggle { padding:7px 12px; color:#fff; background:#555; border:2px solid #222; }
+    .toggle[aria-pressed=true] { background:#4d813b; }
+    .shader-list { display:grid; gap:8px; }
+    .shader-option { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:12px; color:#222; text-align:left; background:#aaa; border:2px solid #555; box-shadow:inset 1px 1px #eee; }
+    .shader-option.selected { background:#dce8d3; border:3px solid #4d813b; }
+    .shader-option strong { display:block; font-family:var(--pixel-font); font-size:8px; line-height:1.8; }
+    .shader-option small { display:block; font-size:17px; color:#333; }
+    .warning { margin:16px 0; padding:10px; color:#6b3b00; background:#f6dfa4; border:2px solid #9a6b22; font-size:18px; text-align:center; }
+    .info { color:#333; font-size:18px; line-height:1.35; }
+    #gameHud { position:fixed; inset:0; z-index:5; display:none; pointer-events:none; text-shadow:2px 2px #222; }
+    #gameHud.active { display:block; }
+    .crosshair { position:absolute; top:50%; left:50%; width:18px; height:18px; transform:translate(-50%,-50%); }
+    .crosshair:before,.crosshair:after { content:""; position:absolute; background:#fff; box-shadow:1px 1px #222; }
+    .crosshair:before { width:2px; height:18px; left:8px; top:0; }
+    .crosshair:after { height:2px; width:18px; left:0; top:8px; }
+    .status-bars { position:absolute; bottom:78px; left:50%; transform:translateX(-50%); width:min(390px,94vw); }
+    .bar-line { display:flex; justify-content:space-between; align-items:center; margin:2px 0; font-family:Arial,sans-serif; font-size:22px; letter-spacing:1px; }
+    .hearts { color:#ef3434; -webkit-text-stroke:1px #4d1111; }
+    .hunger { color:#d58b39; -webkit-text-stroke:1px #51300d; }
+    .xp-line { height:7px; margin:3px 0 5px; background:#252525; border:1px solid #101010; }
+    .xp-fill { width:43%; height:100%; background:#72d12d; box-shadow:0 0 4px #a5ff48; }
+    .level { position:absolute; left:50%; bottom:89px; transform:translateX(-50%); color:#8bff35; font:16px Arial,sans-serif; }
+    .hotbar { display:flex; justify-content:center; gap:2px; height:48px; }
+    .slot { position:relative; display:grid; place-items:center; width:42px; height:42px; background:#262626bb; border:2px solid #777; box-shadow:inset 2px 2px #111,inset -2px -2px #555; }
+    .slot.selected { width:48px; height:48px; margin-top:-3px; border:3px solid #eee; background:#565656dd; box-shadow:0 0 0 1px #171717,inset 2px 2px #999; }
+    .block-icon { width:20px; height:20px; border:2px solid #333; box-shadow:inset 2px 2px #ffffff33,inset -2px -2px #0005; }
+    .item-count { position:absolute; right:2px; bottom:0; color:#fff; font:14px Arial,sans-serif; }
+    .hud-tip { position:absolute; top:12px; left:50%; transform:translateX(-50%); padding:5px 9px; color:#fff; background:#0006; font-size:16px; text-align:center; }
+    .chat-panel { position:absolute; left:12px; bottom:14px; width:min(520px,95vw); max-height:42vh; display:none; flex-direction:column; gap:5px; pointer-events:auto; }
+    .chat-log { max-height:30vh; overflow:auto; padding:5px; background:#0008; color:#fff; font-size:17px; line-height:1.28; text-shadow:1px 1px #111; }
+    .chat-form { display:flex; }
+    .chat-form input { width:100%; padding:8px; color:#fff; background:#000b; border:1px solid #ddd; outline:none; }
+    .mobile-controls { display:none; position:absolute; inset:auto 12px 90px 12px; justify-content:space-between; pointer-events:auto; }
+    .dpad { display:grid; grid-template-columns:42px 42px 42px; grid-template-rows:42px 42px 42px; gap:3px; }
+    .touch-btn { color:white; background:#333b; border:2px solid #ddd9; border-radius:4px; font-family:Arial,sans-serif; font-size:22px; touch-action:none; }
+    .touch-up { grid-column:2; grid-row:1; } .touch-left { grid-column:1; grid-row:2; } .touch-down { grid-column:2; grid-row:2; } .touch-right { grid-column:3; grid-row:2; }
+    .touch-actions { display:flex; align-items:end; gap:8px; }
+    .touch-actions .touch-btn { width:56px; height:56px; font-size:13px; font-family:var(--pixel-font); }
+    .inventory { width:min(650px,96vw); padding:18px; color:#222; background:#c6c6c6; border:3px solid #222; box-shadow:inset 3px 3px #eee,inset -3px -3px #777; }
+    .inventory-title { margin:0 0 14px; color:#333; font-size:22px; }
+    .inventory-layout { display:grid; grid-template-columns:1fr 1fr; gap:25px; align-items:center; }
+    .avatar-wrap { display:grid; place-items:center; min-height:155px; background:#aaa; border:2px solid #777; }
+    .avatar { position:relative; width:66px; height:116px; }
+    .avatar-head { position:absolute; top:0; left:18px; width:32px; height:32px; background:#c98c5b; border:3px solid #805537; }
+    .avatar-body { position:absolute; top:34px; left:12px; width:44px; height:46px; background:#2875ae; border:3px solid #16476d; }
+    .avatar-leg { position:absolute; top:78px; width:19px; height:36px; background:#384a87; border:2px solid #202f60; }
+    .avatar-leg.one { left:12px; } .avatar-leg.two { left:37px; }
+    .craft-area { display:grid; grid-template-columns:repeat(2,38px) 25px 38px; gap:5px; align-items:center; }
+    .craft-slot,.inv-slot { width:38px; height:38px; background:#8a8a8a; border:2px solid #eee; border-right-color:#555; border-bottom-color:#555; box-shadow:inset 2px 2px #666; }
+    .craft-arrow { font-size:24px; text-align:center; }
+    .inventory-grid { display:grid; grid-template-columns:repeat(9,minmax(23px,1fr)); gap:4px; margin-top:14px; }
+    .inv-slot { width:100%; height:38px; cursor:pointer; }
+    .inventory-hotbar { display:grid; grid-template-columns:repeat(9,minmax(23px,1fr)); gap:4px; margin-top:5px; }
+    .inventory-help { margin-top:12px; color:#333; font-size:16px; }
+    .mobile-tip { display:none; }
+    @media(max-width:760px) {
+      .screen { padding:12px; }
+      .menu-panel { width:min(380px,100%); }
+      .logo { font-size:clamp(22px,7vw,34px); }
+      .java-button { min-height:38px; font-size:8px; }
+      .option-box { padding:14px; }
+      .option-row { grid-template-columns:1fr; gap:5px; margin:12px 0; }
+      .status-bars { bottom:74px; }
+      .bar-line { font-size:18px; }
+      .slot { width: min(10vw,38px); height:min(10vw,38px); }
+      .slot.selected { width:min(11vw,43px); height:min(11vw,43px); }
+      .mobile-controls { display:flex; }
+      .hud-tip { top:5px; width:96%; font-size:13px; }
+      .chat-panel { bottom:165px; }
+      .inventory-layout { gap:12px; }
+      .inventory-grid { gap:2px; }
+      .inv-slot { height:31px; }
+      .mobile-tip { display:block; }
+    }
+    @media(max-height:600px) and (min-width:761px) {
+      .menu-panel { transform:scale(.82); }
+      .status-bars { bottom:58px; }
+      .slot { width:38px; height:38px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sceneCanvas"></canvas>
+  <div class="shade"></div>
+
+  <section class="screen visible" id="mainMenu">
+    <div class="menu-panel">
+      <h1 class="logo">MINECRAFT<small>UN MUNDO DE BLOQUES</small></h1>
+      <p class="edition">JAVA-STYLE SANDBOX</p>
+      <button class="java-button" id="singlePlayer">Un jugador</button>
+      <button class="java-button" id="multiplayer">Multijugador</button>
+      <button class="java-button" id="openOptions">Opciones</button>
+      <button class="java-button" id="quitGame">Volver a NEXPLAY</button>
+      <p class="menu-footer">NEXPLAY · Edición web</p>
+      <p class="menu-note">Un mundo de bloques generado para explorar, romper y construir.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="multiplayerMenu">
+    <div class="menu-panel">
+      <h2 class="backdrop-title">MULTIJUGADOR</h2>
+      <p class="menu-note">No hay servidores configurados en esta edición web. Puedes jugar en tu mundo individual.</p>
+      <button class="java-button" data-main-menu>Volver</button>
+    </div>
+  </section>
+
+  <section class="screen" id="optionsMenu">
+    <div class="option-box">
+      <h2 class="backdrop-title">OPCIONES</h2>
+      <button class="java-button" id="graphicsButton">Gráficos...</button>
+      <button class="java-button" id="shadersButton">Shaders...</button>
+      <button class="java-button" id="controlsButton">Controles...</button>
+      <p class="info">Ajusta el aspecto del mundo. Los perfiles gráficos son efectos visuales simulados para esta versión web.</p>
+      <button class="java-button" data-back-menu>Hecho</button>
+    </div>
+  </section>
+
+  <section class="screen" id="graphicsMenu">
+    <div class="option-box">
+      <h2 class="backdrop-title">AJUSTES DE GRÁFICOS</h2>
+      <div class="option-row"><label for="renderDistance">Distancia de renderizado</label><input id="renderDistance" type="range" min="4" max="16" value="10"></div>
+      <div class="option-row"><label for="brightness">Brillo</label><input id="brightness" type="range" min="25" max="150" value="100"></div>
+      <div class="option-row"><label for="fov">Campo de visión (FOV)</label><input id="fov" type="range" min="55" max="110" value="75"></div>
+      <div class="option-row"><label>Nubes</label><button class="toggle" id="cloudToggle" aria-pressed="true">ON</button></div>
+      <div class="option-row"><label for="particles">Partículas</label><select id="particles"><option value="all">Todas</option><option value="reduced">Reducidas</option><option value="minimal">Mínimas</option></select></div>
+      <button class="java-button" data-back-options>Hecho</button>
+    </div>
+  </section>
+
+  <section class="screen" id="shadersMenu">
+    <div class="option-box">
+      <h2 class="backdrop-title">SHADERS</h2>
+      <p class="info">Selecciona un perfil. El cambio se aplica al mundo en tiempo real.</p>
+      <div class="warning">⚠ Puede bajar los FPS, especialmente en móviles.</div>
+      <div class="shader-list" id="shaderList">
+        <button class="shader-option selected" data-shader="vanilla"><span><strong>Sin shaders</strong><small>Java vanilla · aspecto clásico</small></span><b>✓</b></button>
+        <button class="shader-option" data-shader="bsl"><span><strong>BSL Shaders</strong><small>Colores vivos, agua brillante y sombras suaves</small></span><b></b></button>
+        <button class="shader-option" data-shader="seus"><span><strong>SEUS PTGI</strong><small>Iluminación y reflejos simulados</small></span><b></b></button>
+        <button class="shader-option" data-shader="complementary"><span><strong>Complementary Reimagined</strong><small>Atardeceres cálidos y niebla ambiental</small></span><b></b></button>
+        <button class="shader-option" data-shader="sildurs"><span><strong>Sildur's Vibrant</strong><small>Perfil ligero y colorido para móvil</small></span><b></b></button>
+      </div>
+      <button class="java-button" data-back-options>Hecho</button>
+    </div>
+  </section>
+
+  <section class="screen" id="controlsMenu">
+    <div class="option-box">
+      <h2 class="backdrop-title">CONTROLES</h2>
+      <p class="info">W A S D: moverse · Ratón: mirar · Espacio: saltar · Clic izquierdo: romper bloque · Clic derecho: colocar bloque · E: inventario · T: chat · Esc: pausa · 1-9: seleccionar bloque.</p>
+      <p class="info mobile-tip">En móvil usa el pad táctil y desliza sobre el mundo para mirar. Usa Romper y Poner para modificar bloques.</p>
+      <button class="java-button" data-back-options>Hecho</button>
+    </div>
+  </section>
+
+  <section class="screen" id="pauseMenu">
+    <div class="menu-panel">
+      <h2 class="backdrop-title">MENÚ DEL JUEGO</h2>
+      <button class="java-button" id="resumeButton">Volver al juego</button>
+      <button class="java-button" id="pauseOptions">Opciones</button>
+      <button class="java-button" id="saveExit">Guardar y salir</button>
+    </div>
+  </section>
+
+  <section class="screen" id="inventoryScreen">
+    <div class="inventory">
+      <h2 class="inventory-title">Inventario</h2>
+      <div class="inventory-layout">
+        <div class="avatar-wrap"><div class="avatar"><div class="avatar-head"></div><div class="avatar-body"></div><div class="avatar-leg one"></div><div class="avatar-leg two"></div></div></div>
+        <div>
+          <p class="inventory-title">Fabricación</p>
+          <div class="craft-area"><div class="craft-slot"></div><div class="craft-slot"></div><div class="craft-arrow">➜</div><div class="craft-slot"></div><div class="craft-slot"></div></div>
+          <p class="inventory-help">Cuadrícula 2 × 2</p>
+        </div>
+      </div>
+      <div class="inventory-grid" id="inventoryGrid"></div>
+      <div class="inventory-hotbar" id="inventoryHotbar"></div>
+      <p class="inventory-help">Pulsa un hueco para seleccionar un bloque. Pulsa E o Esc para cerrar.</p>
+    </div>
+  </section>
+
+  <div id="gameHud">
+    <div class="hud-tip" id="hudTip">Clic en el mundo para capturar el ratón · E inventario · T chat · Esc pausa</div>
+    <div class="crosshair"></div>
+    <div class="status-bars">
+      <div class="bar-line"><span class="hearts">♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥</span><span class="hunger">🍗 🍗 🍗 🍗 🍗 🍗 🍗 🍗 🍗 🍗</span></div>
+      <div class="xp-line"><div class="xp-fill"></div></div>
+      <div class="hotbar" id="hotbar"></div>
+    </div>
+    <span class="level">7</span>
+    <div class="chat-panel" id="chatPanel"><div class="chat-log" id="chatLog"></div><form class="chat-form" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Escribe un mensaje o comando..." aria-label="Chat"></form></div>
+    <div class="mobile-controls">
+      <div class="dpad">
+        <button class="touch-btn touch-up" data-move="forward">▲</button>
+        <button class="touch-btn touch-left" data-move="left">◀</button>
+        <button class="touch-btn touch-down" data-move="back">▼</button>
+        <button class="touch-btn touch-right" data-move="right">▶</button>
+      </div>
+      <div class="touch-actions"><button class="touch-btn" id="jumpButton">SALTO</button><button class="touch-btn" id="breakButton">ROMPER</button><button class="touch-btn" id="placeButton">PONER</button></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js";
+
+    const canvas = document.getElementById("sceneCanvas");
+    const renderer = new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#83c8f2");
+    scene.fog = new THREE.Fog("#b7d9ec",18,55);
+    const camera = new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,.1,120);
+    const hemisphere = new THREE.HemisphereLight("#e3f5ff","#596b35",1.3);
+    scene.add(hemisphere);
+    const sun = new THREE.DirectionalLight("#fff1cf",2.0);
+    sun.position.set(-18,30,12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024,1024);
+    sun.shadow.camera.left=-24; sun.shadow.camera.right=24; sun.shadow.camera.top=24; sun.shadow.camera.bottom=-24;
+    scene.add(sun);
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+    const cloudGroup = new THREE.Group();
+    scene.add(cloudGroup);
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshPhongMaterial({color:"#3f9fca",specular:"#b9efff",shininess:85,transparent:true,opacity:.88}));
+    water.rotation.x=-Math.PI/2; water.position.set(7,2.1,-5); water.receiveShadow=true; scene.add(water);
+
+    const blockColors = {grass:"#65a83f",dirt:"#80502e",stone:"#777777",wood:"#79512f",leaves:"#3f8f35"};
+    const materials = {};
+    Object.entries(blockColors).forEach(([name,color])=>{materials[name]=new THREE.MeshLambertMaterial({color});});
+    const blockGeometry = new THREE.BoxGeometry(1,1,1);
+    const blocks = new Map();
+    let blockMeshes = [];
+    let cloudVisible = true;
+    let shaderName = "vanilla";
+    let gameStarted = false;
+    let paused = false;
+    let inventoryOpen = false;
+    let chatOpen = false;
+    let gameMode = "survival";
+    let timeOfDay = "day";
+    let selectedSlot = 0;
+    let selectedItem = "grass";
+    const hotbarItems = ["grass","dirt","stone","wood","leaves","grass","dirt","stone","wood"];
+    const heldKeys = {};
+    const raycaster = new THREE.Raycaster();
+    raycaster.far = 5.5;
+    const screenCenter = new THREE.Vector2(0,0);
+    const player = {x:0,z:7,yaw:0,pitch:0,velocityY:0,onGround:true};
+    let lastFrame = performance.now();
+    let lastTouch = null;
+    let mobileLook = false;
+
+    const terrainHeight = (x,z) => Math.floor(2 + Math.sin(x*.31)*1.1 + Math.cos(z*.27)*1.1 + Math.sin((x+z)*.19)*.6);
+    const blockKey = (x,y,z) => x + "," + y + "," + z;
+    function putBlock(x,y,z,type) { blocks.set(blockKey(x,y,z),{x,y,z,type}); }
+    function removeBlock(x,y,z) { blocks.delete(blockKey(x,y,z)); }
+
+    function generateWorld() {
+      for(let x=-15;x<=15;x++) for(let z=-15;z<=15;z++) {
+        const top=terrainHeight(x,z);
+        const pond=Math.hypot(x-7,z+5)<3.1;
+        for(let y=top;y>=top-4;y--) {
+          if(pond && y===top) continue;
+          putBlock(x,y,z,y===top?"grass":(y>=top-2?"dirt":"stone"));
+        }
+      }
+      const trees=[[-10,-9],[-6,1],[2,-10],[11,4],[-12,8],[4,10],[13,-11]];
+      trees.forEach(([x,z])=>{
+        const y=terrainHeight(x,z)+1;
+        for(let h=0;h<4;h++) putBlock(x,y+h,z,"wood");
+        for(let dx=-2;dx<=2;dx++) for(let dz=-2;dz<=2;dz++) for(let dy=2;dy<=5;dy++) {
+          if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<5 && !(dx===0&&dz===0&&dy<4)) putBlock(x+dx,y+dy,z+dz,"leaves");
+        }
+      });
+      rebuildBlockMeshes();
+    }
+
+    function rebuildBlockMeshes() {
+      blockMeshes.forEach(mesh=>worldGroup.remove(mesh));
+      blockMeshes=[];
+      const grouped={grass:[],dirt:[],stone:[],wood:[],leaves:[]};
+      blocks.forEach(block=>grouped[block.type].push(block));
+      Object.entries(grouped).forEach(([type,list])=>{
+        if(!list.length) return;
+        const mesh=new THREE.InstancedMesh(blockGeometry,materials[type],list.length);
+        const dummy=new THREE.Object3D();
+        list.forEach((block,index)=>{
+          dummy.position.set(block.x,block.y,block.z);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(index,dummy.matrix);
+        });
+        mesh.instanceMatrix.needsUpdate=true;
+        mesh.castShadow=type!=="leaves";
+        mesh.receiveShadow=true;
+        mesh.userData.blocks=list;
+        worldGroup.add(mesh);
+        blockMeshes.push(mesh);
+      });
+    }
+
+    function buildClouds() {
+      const cloudMat=new THREE.MeshLambertMaterial({color:"#ffffff",transparent:true,opacity:.78});
+      for(let i=0;i<10;i++) {
+        const group=new THREE.Group();
+        const width=2+Math.floor(Math.random()*3);
+        for(let n=0;n<width;n++) {
+          const puff=new THREE.Mesh(blockGeometry,cloudMat);
+          puff.scale.set(2.5,.45,1.4);
+          puff.position.set(n*2,Math.random()*.25,Math.random()*.7);
+          group.add(puff);
+        }
+        group.position.set(-18+Math.random()*36,12+Math.random()*5,-16+Math.random()*30);
+        cloudGroup.add(group);
+      }
+    }
+    buildClouds();
+    generateWorld();
+
+    const screenIds=["mainMenu","multiplayerMenu","optionsMenu","graphicsMenu","shadersMenu","controlsMenu","pauseMenu","inventoryScreen"];
+    function hideScreens() { screenIds.forEach(id=>document.getElementById(id).classList.remove("visible")); }
+    function showScreen(id) { hideScreens(); document.getElementById(id).classList.add("visible"); }
+    function addChat(message) {
+      const line=document.createElement("div");
+      line.textContent=message;
+      document.getElementById("chatLog").appendChild(line);
+      const log=document.getElementById("chatLog");
+      log.scrollTop=log.scrollHeight;
+    }
+    function updateHotbar() {
+      const hotbar=document.getElementById("hotbar");
+      hotbar.innerHTML="";
+      hotbarItems.forEach((item,index)=>{
+        const slot=document.createElement("button");
+        slot.type="button"; slot.className="slot"+(index===selectedSlot?" selected":"");
+        slot.setAttribute("aria-label","Hueco "+(index+1)+": "+item);
+        const icon=document.createElement("span"); icon.className="block-icon";
+        icon.style.background=blockColors[item];
+        slot.appendChild(icon);
+        if(index<3) {const count=document.createElement("span");count.className="item-count";count.textContent=String(64-index*8);slot.appendChild(count);}
+        slot.addEventListener("click",()=>selectHotbar(index));
+        hotbar.appendChild(slot);
+      });
+      selectedItem=hotbarItems[selectedSlot];
+    }
+    function selectHotbar(index) { selectedSlot=index; selectedItem=hotbarItems[index]; updateHotbar(); }
+    updateHotbar();
+
+    function updateCameraFromPlayer() {
+      camera.position.set(player.x,player.y,player.z);
+      camera.rotation.order="YXZ";
+      camera.rotation.y=player.yaw;
+      camera.rotation.x=player.pitch;
+    }
+    function floorAt(x,z) {
+      const ix=Math.max(-15,Math.min(15,Math.round(x)));
+      const iz=Math.max(-15,Math.min(15,Math.round(z)));
+      return terrainHeight(ix,iz)+1.62;
+    }
+    player.y=floorAt(player.x,player.z);
+    updateCameraFromPlayer();
+
+    function applyShader(name) {
+      shaderName=name;
+      const profiles={
+        vanilla:{sky:"#83c8f2",fog:"#b7d9ec",sun:"#fff1cf",sunPower:2,hemi:1.3,water:"#3f9fca",shine:45,filter:"none",shadows:true},
+        bsl:{sky:"#73c9f8",fog:"#a9d8e8",sun:"#fff5d8",sunPower:2.6,hemi:1.55,water:"#55bde4",shine:110,filter:"saturate(1.32) contrast(1.05)",shadows:true},
+        seus:{sky:"#80c5ed",fog:"#bad6df",sun:"#fff0d6",sunPower:3.0,hemi:1.35,water:"#438db8",shine:150,filter:"contrast(1.12) saturate(1.16) brightness(1.04)",shadows:true},
+        complementary:{sky:"#e69d76",fog:"#d9ad91",sun:"#ffb66c",sunPower:2.1,hemi:1.0,water:"#548eaa",shine:80,filter:"sepia(.13) saturate(1.2) contrast(1.04)",shadows:true},
+        sildurs:{sky:"#70c8ff",fog:"#c4e5ef",sun:"#fff4d8",sunPower:2.15,hemi:1.6,water:"#4eb4dc",shine:65,filter:"saturate(1.45) brightness(1.05)",shadows:false}
+      };
+      const p=profiles[name]||profiles.vanilla;
+      scene.background.set(p.sky);
+      scene.fog.color.set(p.fog);
+      sun.color.set(p.sun);
+      sun.intensity=p.sunPower;
+      hemisphere.intensity=p.hemi;
+      water.material.color.set(p.water);
+      water.material.shininess=p.shine;
+      renderer.domElement.style.filter=p.filter;
+      renderer.shadowMap.enabled=p.shadows;
+      if(name==="complementary") sun.position.set(-8,24,16);
+      else sun.position.set(-18,30,12);
+      document.querySelectorAll(".shader-option").forEach(button=>{
+        const active=button.dataset.shader===name;
+        button.classList.toggle("selected",active);
+        button.querySelector("b").textContent=active?"✓":"";
+      });
+    }
+    applyShader("vanilla");
+
+    function setTime(value) {
+      timeOfDay=value;
+      if(value==="night") {
+        scene.background.set("#111b3c"); scene.fog.color.set("#26334c");
+        sun.intensity=.22; hemisphere.intensity=.45; sun.color.set("#8fa9ff");
+      } else {
+        applyShader(shaderName);
+      }
+    }
+
+    function openPause() {
+      if(!gameStarted) return;
+      if(chatOpen) {closeChat();return;}
+      if(inventoryOpen) {closeInventory();return;}
+      paused=true;
+      document.exitPointerLock?.();
+      document.getElementById("gameHud").classList.remove("active");
+      showScreen("pauseMenu");
+    }
+    function resumeGame() {
+      hideScreens(); paused=false;
+      document.getElementById("gameHud").classList.add("active");
+      if(window.matchMedia("(pointer:fine)").matches) canvas.requestPointerLock?.();
+    }
+    function startGame() {
+      gameStarted=true; paused=false;
+      hideScreens();
+      document.getElementById("gameHud").classList.add("active");
+      player.x=0; player.z=7; player.y=floorAt(player.x,player.z); player.yaw=0; player.pitch=0;
+      updateCameraFromPlayer();
+      if(window.matchMedia("(pointer:fine)").matches) canvas.requestPointerLock?.();
+      addChat("Bienvenido al mundo. Escribe /help para ver los comandos.");
+    }
+    function saveAndExit() {
+      gameStarted=false; paused=false; inventoryOpen=false; chatOpen=false;
+      heldKeys.KeyW=heldKeys.KeyA=heldKeys.KeyS=heldKeys.KeyD=false;
+      document.exitPointerLock?.();
+      document.getElementById("gameHud").classList.remove("active");
+      document.getElementById("chatPanel").style.display="none";
+      showScreen("mainMenu");
+    }
+    function openInventory() {
+      if(!gameStarted||paused||chatOpen) return;
+      inventoryOpen=true; paused=true;
+      document.exitPointerLock?.();
+      drawInventory();
+      document.getElementById("gameHud").classList.remove("active");
+      showScreen("inventoryScreen");
+    }
+    function closeInventory() {
+      inventoryOpen=false; paused=false;
+      hideScreens(); document.getElementById("gameHud").classList.add("active");
+    }
+    function drawInventory() {
+      const grid=document.getElementById("inventoryGrid");
+      const lower=document.getElementById("inventoryHotbar");
+      grid.innerHTML=""; lower.innerHTML="";
+      for(let i=0;i<27;i++) {
+        const slot=document.createElement("button"); slot.className="inv-slot"; slot.type="button";
+        if(i<5) slot.style.background="linear-gradient(135deg,#999 0 40%,#777 40% 100%)";
+        slot.title=i<5?["Hierba","Tierra","Piedra","Madera","Hojas"][i]:"Hueco vacío";
+        slot.addEventListener("click",()=>{if(i<5)selectHotbar(i);});
+        grid.appendChild(slot);
+      }
+      for(let i=0;i<9;i++) {
+        const slot=document.createElement("button");slot.className="inv-slot";slot.type="button";
+        slot.title=hotbarItems[i];slot.style.background=blockColors[hotbarItems[i]];
+        slot.addEventListener("click",()=>{selectHotbar(i);});
+        lower.appendChild(slot);
+      }
+    }
+
+    function openChat() {
+      if(!gameStarted||paused||inventoryOpen) return;
+      chatOpen=true;
+      document.getElementById("chatPanel").style.display="flex";
+      document.getElementById("chatInput").focus();
+    }
+    function closeChat() {
+      chatOpen=false;
+      document.getElementById("chatPanel").style.display="none";
+      document.getElementById("chatInput").blur();
+    }
+    function handleCommand(text) {
+      const parts=text.trim().split(/\s+/);
+      const command=parts[0].toLowerCase();
+      if(command==="/help") {
+        addChat("Comandos: /gamemode creative|survival · /time set day|night · /help · /spawnpoint");
+      } else if(command==="/gamemode" && ["creative","survival"].includes((parts[1]||"").toLowerCase())) {
+        gameMode=parts[1].toLowerCase();
+        addChat("Modo de juego cambiado a "+gameMode+".");
+      } else if(command==="/time" && parts[1]==="set" && ["day","night"].includes((parts[2]||"").toLowerCase())) {
+        setTime(parts[2].toLowerCase());
+        addChat("La hora del mundo ahora es: "+parts[2]+".");
+      } else if(command==="/spawnpoint") {
+        player.x=0; player.z=7; player.y=floorAt(0,7); updateCameraFromPlayer(); addChat("Punto de aparición actualizado.");
+      } else if(command==="/clear") {
+        document.getElementById("chatLog").innerHTML=""; addChat("Chat limpiado.");
+      } else {
+        addChat("Comando desconocido. Escribe /help.");
+      }
+    }
+
+    function mineBlock(placeInstead=false) {
+      if(!gameStarted||paused||chatOpen||inventoryOpen) return;
+      raycaster.setFromCamera(screenCenter,camera);
+      const hits=raycaster.intersectObjects(blockMeshes,false);
+      if(!hits.length) return;
+      const hit=hits[0];
+      if(hit.distance>5.2) return;
+      const block=hit.object.userData.blocks[hit.instanceId];
+      if(!block) return;
+      if(placeInstead) {
+        const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+        const x=block.x+Math.round(normal.x), y=block.y+Math.round(normal.y), z=block.z+Math.round(normal.z);
+        const playerBlockX=Math.round(player.x), playerBlockY=Math.floor(player.y-1), playerBlockZ=Math.round(player.z);
+        if(x===playerBlockX&&z===playerBlockZ&&(y===playerBlockY||y===playerBlockY+1)) return;
+        if(!blocks.has(blockKey(x,y,z))) {putBlock(x,y,z,selectedItem);rebuildBlockMeshes();}
+      } else if(gameMode==="creative" || block.type!=="stone") {
+        removeBlock(block.x,block.y,block.z); rebuildBlockMeshes();
+        addChat("Bloque roto: "+block.type+".");
+      } else {
+        addChat("En esta demo necesitas el modo creativo para romper piedra.");
+      }
+    }
+
+    document.getElementById("singlePlayer").addEventListener("click",startGame);
+    document.getElementById("multiplayer").addEventListener("click",()=>showScreen("multiplayerMenu"));
+    document.getElementById("openOptions").addEventListener("click",()=>showScreen("optionsMenu"));
+    document.getElementById("quitGame").addEventListener("click",()=>window.location.href="index.html");
+    document.querySelectorAll("[data-main-menu]").forEach(b=>b.addEventListener("click",()=>showScreen("mainMenu")));
+    document.querySelectorAll("[data-back-menu]").forEach(b=>b.addEventListener("click",()=>showScreen("mainMenu")));
+    document.querySelectorAll("[data-back-options]").forEach(b=>b.addEventListener("click",()=>showScreen("optionsMenu")));
+    document.getElementById("graphicsButton").addEventListener("click",()=>showScreen("graphicsMenu"));
+    document.getElementById("shadersButton").addEventListener("click",()=>showScreen("shadersMenu"));
+    document.getElementById("controlsButton").addEventListener("click",()=>showScreen("controlsMenu"));
+    document.getElementById("pauseOptions").addEventListener("click",()=>showScreen("optionsMenu"));
+    document.getElementById("resumeButton").addEventListener("click",resumeGame);
+    document.getElementById("saveExit").addEventListener("click",saveAndExit);
+    document.querySelectorAll(".shader-option").forEach(button=>button.addEventListener("click",()=>applyShader(button.dataset.shader)));
+    document.getElementById("renderDistance").addEventListener("input",event=>{scene.fog.near=Number(event.target.value)*1.5;scene.fog.far=Number(event.target.value)*4.5;});
+    document.getElementById("brightness").addEventListener("input",event=>{renderer.toneMappingExposure=Number(event.target.value)/100;});
+    document.getElementById("fov").addEventListener("input",event=>{camera.fov=Number(event.target.value);camera.updateProjectionMatrix();});
+    document.getElementById("cloudToggle").addEventListener("click",event=>{cloudVisible=!cloudVisible;cloudGroup.visible=cloudVisible;event.target.textContent=cloudVisible?"ON":"OFF";event.target.setAttribute("aria-pressed",String(cloudVisible));});
+    document.getElementById("particles").addEventListener("change",event=>{addChat("Partículas: "+event.target.options[event.target.selectedIndex].text+".");});
+    document.getElementById("chatForm").addEventListener("submit",event=>{
+      event.preventDefault();
+      const input=document.getElementById("chatInput");
+      const value=input.value.trim();
+      if(value) {if(value.startsWith("/")) handleCommand(value); else addChat("<Jugador> "+value);}
+      input.value=""; closeChat();
+    });
+
+    document.addEventListener("keydown",event=>{
+      if(event.code==="Escape") {
+        if(chatOpen) {closeChat();return;}
+        if(inventoryOpen) {closeInventory();return;}
+        if(gameStarted&&!paused) openPause();
+        else if(paused&&gameStarted&&document.getElementById("optionsMenu").classList.contains("visible")) showScreen("pauseMenu");
+        return;
+      }
+      if(chatOpen) return;
+      if(event.code==="KeyE") {event.preventDefault();if(inventoryOpen)closeInventory();else openInventory();return;}
+      if(event.code==="KeyT") {event.preventDefault();openChat();return;}
+      if(!gameStarted||paused||inventoryOpen) return;
+      if(["KeyW","KeyA","KeyS","KeyD","Space","ShiftLeft"].includes(event.code)) {heldKeys[event.code]=true;event.preventDefault();}
+      if(/^Digit[1-9]$/.test(event.code)) selectHotbar(Number(event.code.slice(-1))-1);
+    });
+    document.addEventListener("keyup",event=>{heldKeys[event.code]=false;});
+    document.addEventListener("mousedown",event=>{
+      if(!gameStarted||paused||inventoryOpen||chatOpen) return;
+      if(event.button===0) mineBlock(false);
+      if(event.button===2) mineBlock(true);
+    });
+    document.addEventListener("contextmenu",event=>{if(gameStarted)event.preventDefault();});
+    canvas.addEventListener("click",()=>{
+      if(gameStarted&&!paused&&!inventoryOpen&&!chatOpen&&window.matchMedia("(pointer:fine)").matches) canvas.requestPointerLock?.();
+    });
+    document.addEventListener("mousemove",event=>{
+      if(document.pointerLockElement===canvas&&gameStarted&&!paused) {
+        player.yaw-=event.movementX*.0022;
+        player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-event.movementY*.0022));
+      }
+    });
+    canvas.addEventListener("touchstart",event=>{
+      if(!gameStarted||paused||inventoryOpen||chatOpen||event.touches.length!==1)return;
+      lastTouch={x:event.touches[0].clientX,y:event.touches[0].clientY};
+    },{passive:true});
+    canvas.addEventListener("touchmove",event=>{
+      if(!lastTouch||event.touches.length!==1)return;
+      const t=event.touches[0];
+      player.yaw-=(t.clientX-lastTouch.x)*.006;
+      player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-(t.clientY-lastTouch.y)*.006));
+      lastTouch={x:t.clientX,y:t.clientY};
+    },{passive:true});
+    canvas.addEventListener("touchend",()=>{lastTouch=null;});
+    document.querySelectorAll("[data-move]").forEach(button=>{
+      const keyMap={forward:"KeyW",back:"KeyS",left:"KeyA",right:"KeyD"};
+      const code=keyMap[button.dataset.move];
+      button.addEventListener("pointerdown",event=>{heldKeys[code]=true;button.setPointerCapture?.(event.pointerId);});
+      ["pointerup","pointercancel","lostpointercapture"].forEach(type=>button.addEventListener(type,()=>{heldKeys[code]=false;}));
+    });
+    document.getElementById("jumpButton").addEventListener("pointerdown",()=>{if(player.onGround){player.velocityY=6;player.onGround=false;}});
+    document.getElementById("breakButton").addEventListener("click",()=>mineBlock(false));
+    document.getElementById("placeButton").addEventListener("click",()=>mineBlock(true));
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt=Math.min(.05,(now-lastFrame)/1000); lastFrame=now;
+      const panorama=!gameStarted;
+      if(panorama) {
+        camera.position.set(Math.sin(now*.000035)*22,11,Math.cos(now*.000035)*22);
+        camera.lookAt(0,4,0);
+      } else if(!paused&&!inventoryOpen) {
+        const forward=(heldKeys.KeyW?1:0)-(heldKeys.KeyS?1:0);
+        const strafe=(heldKeys.KeyD?1:0)-(heldKeys.KeyA?1:0);
+        const sprint=heldKeys.ShiftLeft?1.55:1;
+        const speed=4.2*sprint;
+        player.x+=(-Math.sin(player.yaw)*forward+Math.cos(player.yaw)*strafe)*speed*dt;
+        player.z+=(-Math.cos(player.yaw)*forward-Math.sin(player.yaw)*strafe)*speed*dt;
+        player.x=Math.max(-14,Math.min(14,player.x));
+        player.z=Math.max(-14,Math.min(14,player.z));
+        const ground=floorAt(player.x,player.z);
+        if(player.y>ground||!player.onGround) {
+          player.velocityY-=17*dt;
+          player.y+=player.velocityY*dt;
+          if(player.y<=ground){player.y=ground;player.velocityY=0;player.onGround=true;}
+        } else {player.y=ground;player.onGround=true;}
+        updateCameraFromPlayer();
+      }
+      cloudGroup.children.forEach(group=>{group.position.x+=dt*.32;if(group.position.x>22)group.position.x=-22;});
+      water.material.opacity=.78+Math.sin(now*.0015)*.05;
+      renderer.render(scene,camera);
+    }
+    requestAnimationFrame(animate);
+    window.addEventListener("resize",()=>{
+      camera.aspect=window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth,window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+    });
+  </script>
+</body>
+</html>
