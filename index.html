@@ -310,9 +310,6 @@
       background: linear-gradient(135deg, #0b391d, #39d35c);
     }
 
-    .minecraft-cover {
-      background: linear-gradient(135deg, #274b23, #70a84a 55%, #785334);
-    }
 
     .racing-cover {
       background: linear-gradient(135deg, #103b72, #2583ff);
@@ -552,16 +549,7 @@
             <button class="play-button" data-play-snake>JUGAR AHORA</button>
           </div>
         </article>
-        <article class="game-card" data-category="Acción" data-name="minecraft bloques sandbox aventura">
-          <div class="game-cover minecraft-cover">⛏️</div>
-          <div class="game-info">
-            <h3>Minecraft</h3>
-            <p>Aventura · Sandbox</p>
-            <button class="play-button" data-play-minecraft>JUGAR AHORA</button>
-          </div>
-        </article>
-
-        <article class="game-card" data-category="Carreras" data-name="neon racing carreras arcade">
+<article class="game-card" data-category="Carreras" data-name="neon racing carreras arcade">
           <div class="game-cover racing-cover">🏎️</div>
 
           <div class="game-info">
@@ -671,11 +659,6 @@
       });
     });
 
-    document.querySelectorAll("[data-play-minecraft]").forEach((button) => {
-      button.addEventListener("click", () => {
-        window.location.href = "minecraft.html";
-      });
-    });
 
   </script>
 </body>
